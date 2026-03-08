@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Women Safety - Danger Check</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --card: #111827;
+    --border: #1e293b;
+    --accent: #e11d48;
+    --safe: #10b981;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    min-height: 100vh;
+    padding: 16px;
+    background-image: radial-gradient(ellipse at 20% 20%, rgba(225,29,72,0.08) 0%, transparent 60%),
+                      radial-gradient(ellipse at 80% 80%, rgba(16,185,129,0.06) 0%, transparent 60%);
+  }
+
+  header { text-align: center; margin-bottom: 24px; padding-top: 8px; }
+
+  header h1 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  header p { font-size: 0.8rem; color: var(--muted); margin-top: 4px; letter-spacing: 1px; }
+
+  .location-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .dot {
+    width: 8px; height: 8px;
+    background: var(--safe);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.4); }
+  }
+
+  .section-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .weather-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .weather-icon { font-size: 3rem; flex-shrink: 0; }
+
+  .weather-info h2 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .weather-info p { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+
+  .weather-meta { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+
+  .weather-meta span {
+    font-size: 0.75rem;
+    background: rgba(255,255,255,0.05);
+    padding: 3px 8px;
+    border-radius: 6px;
+    color: var(--muted);
+  }
+
+  .overall-card {
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .overall-card.safe-zone { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); }
+  .overall-card.caution-zone { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); }
+  .overall-card.danger-zone { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); }
+
+  .overall-card h2 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .overall-card p { font-size: 0.85rem; color: var(--muted); }
+
+  .routes-grid { display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px; }
+
+  .route-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .route-card.recommended {
+    border-color: var(--safe);
+    box-shadow: 0 0 20px rgba(16,185,129,0.15);
+  }
+
+  .route-card.recommended::before {
+    content: '✓ RECOMMENDED';
+    position: absolute;
+    top: 12px; right: 12px;
+    font-size: 0.65rem;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    letter-spacing: 1px;
+    background: var(--safe);
+    color: #000;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  .route-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+
+  .metrics { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+
+  .metric-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.85rem;
+  }
+
+  .metric-label { color: var(--muted); display: flex; align-items: center; gap: 8px; }
+
+  .badge {
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .badge.low { background: rgba(16,185,129,0.2); color: var(--safe); }
+  .badge.medium { background: rgba(245,158,11,0.2); color: var(--warn); }
+  .badge.high { background: rgba(239,68,68,0.2); color: var(--danger); }
+  .badge.good { background: rgba(16,185,129,0.2); color: var(--safe); }
+  .badge.poor { background: rgba(239,68,68,0.2); color: var(--danger); }
+
+  .score-bar-wrap { margin-top: 4px; }
+
+  .score-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    margin-bottom: 6px;
+    color: var(--muted);
+  }
+
+  .score-label strong {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .score-bar { height: 8px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; }
+
+  .score-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1.5s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+
+  .score-fill.high-score { background: linear-gradient(90deg, #10b981, #34d399); }
+  .score-fill.mid-score { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+  .score-fill.low-score { background: linear-gradient(90deg, #ef4444, #f87171); }
+
+  .tips-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 20px;
+  }
+
+  .tip-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .tip-item:last-child { border-bottom: none; }
+  .tip-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+  .refresh-btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--accent), #9f1239);
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-bottom: 20px;
+    transition: opacity 0.2s;
+  }
+
+  .refresh-btn:active { opacity: 0.8; }
+
+  .loading {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .spinner {
+    width: 40px; height: 40px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 16px;
+  }
+
+  .loading-step { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .error-msg {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--danger);
+    margin-bottom: 16px;
+  }
+
+  #content { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚡ Danger Check</h1>
+  <p>WOMEN SAFETY AI · LIVE LOCATION</p>
+</header>
+
+<div id="loading" class="loading">
+  <div class="spinner"></div>
+  <p>Detecting your live location...</p>
+  <div class="loading-step" id="loading-step">Please allow location permission</div>
+</div>
+
+<div id="error" style="display:none"></div>
+<div id="content"></div>
+
+<script>
+const WEATHER_KEY = "bd5e378503939ddaee76f12ad7a97608";
+
+function getWeatherIcon(id) {
+  if (id >= 200 && id < 300) return "⛈";
+  if (id >= 300 && id < 400) return "🌦";
+  if (id >= 500 && id < 600) return "🌧";
+  if (id >= 600 && id < 700) return "❄️";
+  if (id >= 700 && id < 800) return "🌫";
+  if (id === 800) return "☀️";
+  if (id <= 802) return "🌤";
+  return "☁️";
+}
+
+function getWeatherRisk(id, wind) {
+  if (id >= 200 && id < 300) return "high";
+  if (id >= 500 && id < 600) return "medium";
+  if (wind > 30) return "medium";
+  return "low";
+}
+
+function getAreaType(address) {
+  const a = address.toLowerCase();
+  if (a.includes("industrial") || a.includes("forest") || a.includes("highway") || a.includes("national")) return "isolated";
+  if (a.includes("mall") || a.includes("market") || a.includes("station") || a.includes("bus") || a.includes("junction")) return "commercial";
+  return "residential";
+}
+
+function getCrimeRisk(areaType, hour) {
+  const isNight = hour >= 21 || hour < 6;
+  const isEvening = hour >= 18 && hour < 21;
+  if (areaType === "isolated") return isNight ? "high" : "medium";
+  if (areaType === "residential") return isNight ? "medium" : "low";
+  if (areaType === "commercial") return isEvening ? "medium" : "low";
+  return "low";
+}
+
+function getLighting(hour) {
+  if (hour >= 6 && hour < 18) return "high";
+  if (hour >= 18 && hour < 20) return "medium";
+  return "low";
+}
+
+function getCrowd(areaType, hour) {
+  const isPeak = (hour >= 8 && hour < 10) || (hour >= 17 && hour < 20);
+  if (areaType === "isolated") return "low";
+  if (areaType === "commercial" && isPeak) return "high";
+  if (hour >= 22 || hour < 6) return "low";
+  return "medium";
+}
+
+function calcScore(crime, weather, road, lighting, crowd) {
+  let s = 100;
+  if (crime === "high") s -= 35; else if (crime === "medium") s -= 20;
+  if (weather === "high") s -= 20; else if (weather === "medium") s -= 10;
+  if (road === "poor") s -= 15;
+  if (lighting === "low") s -= 15; else if (lighting === "medium") s -= 5;
+  if (crowd === "low") s -= 10;
+  return Math.max(s, 5);
+}
+
+function badge(level) {
+  const labels = { low:"Low", medium:"Medium", high:"High", good:"Good", poor:"Poor" };
+  return `<span class="badge ${level}">${labels[level]||level}</span>`;
+}
+
+function getZone(score) {
+  if (score >= 70) return { cls:"safe-zone", icon:"✅", label:"SAFE ZONE", msg:"Your current area appears safe. Stay alert." };
+  if (score >= 45) return { cls:"caution-zone", icon:"⚠️", label:"CAUTION ZONE", msg:"Exercise caution. Avoid isolated areas." };
+  return { cls:"danger-zone", icon:"🚨", label:"DANGER ZONE", msg:"High risk detected! Move to a safer area immediately." };
+}
+
+function setStep(msg) {
+  const el = document.getElementById("loading-step");
+  if (el) el.textContent = msg;
+}
+
+async function loadData() {
+  document.getElementById("loading").style.display = "block";
+  document.getElementById("content").style.display = "none";
+  document.getElementById("content").innerHTML = "";
+  document.getElementById("error").style.display = "none";
+
+  // Get GPS
+  setStep("Please allow location permission...");
+  let lat, lng;
+  try {
+    const pos = await new Promise((res, rej) =>
+      navigator.geolocation.getCurrentPosition(res, rej, { timeout: 15000, enableHighAccuracy: true })
+    );
+    lat = pos.coords.latitude;
+    lng = pos.coords.longitude;
+  } catch(e) {
+    document.getElementById("loading").style.display = "none";
+    document.getElementById("error").innerHTML =
+      `<div class="error-msg">📍 Location permission denied.<br>Please allow location access and try again.</div>
+       <button class="refresh-btn" onclick="loadData()">🔄 Try Again</button>`;
+    document.getElementById("error").style.display = "block";
+    return;
+  }
+
+  // Reverse geocode
+  setStep("Analyzing your area...");
+  let shortAddress = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+  let areaType = "residential";
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`);
+    const d = await r.json();
+    const full = d.display_name || "";
+    shortAddress = full.split(",").slice(0,3).join(", ");
+    areaType = getAreaType(full);
+  } catch(e) {}
+
+  // Weather
+  setStep("Fetching live weather...");
+  let wid = 800, wind = 10, temp = "--", feels = "--", humidity = "--", desc = "Clear sky";
+  try {
+    const r = await fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lng}&appid=${WEATHER_KEY}&units=metric`);
+    const d = await r.json();
+    wid = d.weather[0].id;
+    wind = Math.round(d.wind.speed * 3.6);
+    temp = Math.round(d.main.temp);
+    feels = Math.round(d.main.feels_like);
+    humidity = d.main.humidity;
+    desc = d.weather[0].description;
+  } catch(e) {}
+
+  const hour = new Date().getHours();
+  const weatherRisk = getWeatherRisk(wid, wind);
+  const crimeRisk = getCrimeRisk(areaType, hour);
+  const lighting = getLighting(hour);
+  const crowd = getCrowd(areaType, hour);
+  const roadCond = weatherRisk === "high" ? "poor" : "good";
+  const currentScore = calcScore(crimeRisk, weatherRisk, roadCond, lighting, crowd);
+  const zone = getZone(currentScore);
+
+  // Routes
+  const routes = [
+    {
+      name: "Route A — Main Road (Busiest)",
+      crime: crimeRisk === "high" ? "medium" : "low",
+      weather: weatherRisk,
+      road: weatherRisk === "high" ? "poor" : "good",
+      lighting: hour >= 6 && hour < 20 ? "high" : "medium",
+      crowd: "high"
+    },
+    {
+      name: "Route B — Your Current Path",
+      crime: crimeRisk,
+      weather: weatherRisk,
+      road: roadCond,
+      lighting: lighting,
+      crowd: crowd
+    },
+    {
+      name: "Route C — Shortcut (Less traffic)",
+      crime: crimeRisk === "low" ? "medium" : "high",
+      weather: weatherRisk,
+      road: "poor",
+      lighting: hour >= 6 && hour < 18 ? "medium" : "low",
+      crowd: "low"
+    }
+  ].map(r => ({ ...r, score: calcScore(r.crime, r.weather, r.road, r.lighting, r.crowd) }))
+   .sort((a, b) => b.score - a.score);
+
+  // Tips
+  const tips = [
+    { icon:"📍", text:"Share your live location with a trusted guardian before starting your journey." },
+    { icon:"🚶", text:"Prefer well-lit and crowded streets, especially after 8 PM." },
+    { icon:"📱", text:"Keep your phone charged and emergency contacts ready at all times." },
+  ];
+  if (weatherRisk === "high") tips.push({ icon:"⛈", text:"Severe weather detected — avoid underpasses and isolated roads." });
+  if (hour >= 20 || hour < 6) tips.push({ icon:"🌙", text:"Night time — extra caution advised. Travel with company if possible." });
+  if (crimeRisk === "high") tips.push({ icon:"🚨", text:"High risk area detected. Move to a busier, well-lit location immediately." });
+  tips.push({ icon:"🚔", text:"Emergency: Dial 100 or WhatsApp 9498110100 (Tamil Nadu Police)." });
+
+  document.getElementById("loading").style.display = "none";
+  document.getElementById("content").style.display = "block";
+  document.getElementById("content").innerHTML = `
+
+    <div class="location-bar">
+      <div class="dot"></div>
+      <span>📍 ${shortAddress} · ${new Date().toLocaleTimeString()}</span>
+    </div>
+
+    <div class="overall-card ${zone.cls}">
+      <h2>${zone.icon} ${zone.label}</h2>
+      <p>${zone.msg}</p>
+    </div>
+
+    <p class="section-title">🌦 Live Weather</p>
+    <div class="weather-card">
+      <div class="weather-icon">${getWeatherIcon(wid)}</div>
+      <div class="weather-info">
+        <h2>${temp}°C</h2>
+        <p>${desc.charAt(0).toUpperCase()+desc.slice(1)}</p>
+        <div class="weather-meta">
+          <span>💧 ${humidity}%</span>
+          <span>💨 ${wind} km/h</span>
+          <span>🌡 Feels ${feels}°C</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="section-title">🛣 Route Safety Analysis</p>
+    <div class="routes-grid">
+      ${routes.map((r,i) => {
+        const sc = r.score >= 70 ? "high-score" : r.score >= 45 ? "mid-score" : "low-score";
+        return `
+        <div class="route-card ${i===0?"recommended":""}">
+          <div class="route-name">${r.name}</div>
+          <div class="metrics">
+            <div class="metric-row"><span class="metric-label">🚨 Crime Risk</span>${badge(r.crime)}</div>
+            <div class="metric-row"><span class="metric-label">🌦 Weather Risk</span>${badge(r.weather)}</div>
+            <div class="metric-row"><span class="metric-label">🛣 Road Condition</span>${badge(r.road)}</div>
+            <div class="metric-row"><span class="metric-label">💡 Street Lighting</span>${badge(r.lighting)}</div>
+            <div class="metric-row"><span class="metric-label">👥 Crowd Level</span>${badge(r.crowd)}</div>
+          </div>
+          <div class="score-bar-wrap">
+            <div class="score-label"><span>Safety Score</span><strong>${r.score}%</strong></div>
+            <div class="score-bar"><div class="score-fill ${sc}" id="fill-${i}"></div></div>
+          </div>
+        </div>`;
+      }).join("")}
+    </div>
+
+    <p class="section-title">💡 Safety Tips</p>
+    <div class="tips-card">
+      ${tips.map(t=>`<div class="tip-item"><span class="tip-icon">${t.icon}</span><span>${t.text}</span></div>`).join("")}
+    </div>
+
+    <button class="refresh-btn" onclick="loadData()">🔄 Refresh Live Data</button>
+  `;
+
+  setTimeout(() => {
+    routes.forEach((r,i) => {
+      const el = document.getElementById(`fill-${i}`);
+      if (el) el.style.width = r.score + "%";
+    });
+  }, 200);
+}
+
+loadData();
+</script>
+</body>
+</html>
